@@ -1,0 +1,212 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+local noclip = false
+local guiOpen = true
+
+local pingPosition = nil
+local pingPart = nil
+local pingLabel = nil
+
+-- GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BlueHub"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- MENU BUTTON
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0,40,0,40)
+toggleButton.Position = UDim2.new(0,10,0,10)
+toggleButton.Text = "☰"
+toggleButton.TextScaled = true
+toggleButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+toggleButton.TextColor3 = Color3.new(1,1,1)
+toggleButton.Parent = screenGui
+Instance.new("UICorner",toggleButton).CornerRadius = UDim.new(1,0)
+
+-- MAIN FRAME
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,260,0,400)
+frame.Position = UDim2.new(0.5,-130,0.6,-200)
+frame.BackgroundColor3 = Color3.fromRGB(40,120,255)
+frame.Parent = screenGui
+Instance.new("UICorner",frame)
+
+--------------------------------------------------
+-- DRAG SYSTEM (PC + MOBILE)
+--------------------------------------------------
+
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+local function update(input)
+	local delta = input.Position - dragStart
+
+	frame.Position = UDim2.new(
+		startPos.X.Scale,
+		startPos.X.Offset + delta.X,
+		startPos.Y.Scale,
+		startPos.Y.Offset + delta.Y
+	)
+end
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 
+	or input.UserInputType == Enum.UserInputType.Touch then
+
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+		dragInput = input
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+frame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement 
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
+
+--------------------------------------------------
+-- SPEED BOX
+--------------------------------------------------
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(0,200,0,30)
+speedBox.Position = UDim2.new(0.5,-100,0.06,0)
+speedBox.PlaceholderText = "Entrer vitesse"
+speedBox.TextScaled = true
+speedBox.BackgroundColor3 = Color3.fromRGB(255,255,255)
+speedBox.Parent = frame
+Instance.new("UICorner",speedBox)
+
+-- SPEED BUTTON
+local speedButton = Instance.new("TextButton")
+speedButton.Size = UDim2.new(0,200,0,35)
+speedButton.Position = UDim2.new(0.5,-100,0.16,0)
+speedButton.Text = "Activer Speed"
+speedButton.TextScaled = true
+speedButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+speedButton.TextColor3 = Color3.new(1,1,1)
+speedButton.Parent = frame
+Instance.new("UICorner",speedButton)
+
+-- JUMP BOOST BOX
+local jumpBox = Instance.new("TextBox")
+jumpBox.Size = UDim2.new(0,200,0,30)
+jumpBox.Position = UDim2.new(0.5,-100,0.30,0)
+jumpBox.PlaceholderText = "Entrer Jump Boost"
+jumpBox.TextScaled = true
+jumpBox.BackgroundColor3 = Color3.fromRGB(255,255,255)
+jumpBox.Parent = frame
+Instance.new("UICorner",jumpBox)
+
+-- JUMP BOOST BUTTON
+local jumpButton = Instance.new("TextButton")
+jumpButton.Size = UDim2.new(0,200,0,35)
+jumpButton.Position = UDim2.new(0.5,-100,0.40,0)
+jumpButton.Text = "Activer Jump Boost"
+jumpButton.TextScaled = true
+jumpButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+jumpButton.TextColor3 = Color3.new(1,1,1)
+jumpButton.Parent = frame
+Instance.new("UICorner",jumpButton)
+
+-- PING
+local pingButton = Instance.new("TextButton")
+pingButton.Size = UDim2.new(0,200,0,35)
+pingButton.Position = UDim2.new(0.5,-100,0.54,0)
+pingButton.Text = "Placer Ping"
+pingButton.TextScaled = true
+pingButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+pingButton.TextColor3 = Color3.new(1,1,1)
+pingButton.Parent = frame
+Instance.new("UICorner",pingButton)
+
+-- TP PING
+local tpPingButton = Instance.new("TextButton")
+tpPingButton.Size = UDim2.new(0,200,0,35)
+tpPingButton.Position = UDim2.new(0.5,-100,0.66,0)
+tpPingButton.Text = "TP Ping"
+tpPingButton.TextScaled = true
+tpPingButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+tpPingButton.TextColor3 = Color3.new(1,1,1)
+tpPingButton.Parent = frame
+Instance.new("UICorner",tpPingButton)
+
+-- NOCLIP
+local noclipButton = Instance.new("TextButton")
+noclipButton.Size = UDim2.new(0,200,0,35)
+noclipButton.Position = UDim2.new(0.5,-100,0.78,0)
+noclipButton.Text = "Noclip : OFF"
+noclipButton.TextScaled = true
+noclipButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+noclipButton.TextColor3 = Color3.new(1,1,1)
+noclipButton.Parent = frame
+Instance.new("UICorner",noclipButton)
+
+--------------------------------------------------
+-- SYSTEMS
+--------------------------------------------------
+
+speedButton.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if char then
+		local hum = char:FindFirstChild("Humanoid")
+		local speed = tonumber(speedBox.Text)
+		if hum and speed then
+			hum.WalkSpeed = speed
+		end
+	end
+end)
+
+jumpButton.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if char then
+		local hum = char:FindFirstChild("Humanoid")
+		local jump = tonumber(jumpBox.Text)
+		if hum and jump then
+			hum.UseJumpPower = true
+			hum.JumpPower = jump
+		end
+	end
+end)
+
+noclipButton.MouseButton1Click:Connect(function()
+	noclip = not noclip
+	noclipButton.Text = noclip and "Noclip : ON" or "Noclip : OFF"
+end)
+
+RunService.Stepped:Connect(function()
+	if noclip and player.Character then
+		for _,v in pairs(player.Character:GetDescendants()) do
+			if v:IsA("BasePart") then
+				v.CanCollide = false
+			end
+		end
+	end
+end)
+
+toggleButton.MouseButton1Click:Connect(function()
+	guiOpen = not guiOpen
+	frame.Visible = guiOpen
+end)
